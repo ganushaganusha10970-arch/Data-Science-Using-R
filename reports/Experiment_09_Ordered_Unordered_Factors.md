@@ -1,5 +1,5 @@
 # EXPERIMENT 9 – Ordered and Unordered Factors in Statistical Models
-
+**Date:** 08/12/2026
 ## AIM
 
 To manage ordered and unordered factors in R, and study how R encodes them in statistical models.
@@ -11,25 +11,23 @@ A jewellery retailer wants to know how a diamond's graded cut, colour and clarit
 The program must:
 
 1. Inspect the ordered factors cut, color and clarity; relevel and collapse levels, and band carat weight with `cut()`.
-2. Show how R turns factors into model columns with `model.matrix()` under polynomial (the default for ordered factors), treatment and sum-to-zero contrasts.
+2. Show how R turns factors into model columns with `model.matrix()` under polynomial, treatment and sum-to-zero contrasts.
 3. Fit `lm(log(price) ~ log(carat) + cut + color + clarity)` under each contrast scheme, and explain why the coefficients change while the fitted values do not.
-4. Fit a proportional-odds model with `MASS::polr` on the housing survey, report odds ratios and predicted probabilities, and compare it with a multinomial model using `nnet::multinom` by AIC.
-5. Show two common factor pitfalls: `as.numeric()` on a factor of numbers (mtcars cylinders), and unused levels left behind after subsetting.
+4. Fit a proportional-odds model with `MASS::polr` on the housing survey, report odds ratios and predicted probabilities, and compare it with a multinomial model using AIC.
+5. Demonstrate common factor pitfalls using `as.numeric()` on a factor and unused factor levels after subsetting.
 
 ## ALGORITHM
 
-1. Load the required R packages: `ggplot2`, `MASS` and `nnet`.
+1. Load the required packages: `ggplot2`, `MASS` and `nnet`.
 2. Load the diamonds dataset and inspect the ordered factor variables cut, color and clarity.
-3. Convert cut into an unordered factor and change its reference level to Ideal.
-4. Collapse clarity into three levels: Low, Mid and High.
-5. Divide carat weight into intervals using the `cut()` function.
-6. Calculate median diamond prices for each cut and carat-weight category.
-7. Generate model matrices using polynomial, treatment and sum-to-zero contrasts.
-8. Fit linear regression models using all three contrast schemes and compare coefficients, R-squared values and fitted values.
-9. Fit a proportional-odds model using the housing dataset and calculate odds ratios and predicted probabilities.
-10. Fit a multinomial model and compare both models using AIC and a likelihood-ratio test.
-11. Demonstrate the numeric-factor conversion problem and remove unused levels using `droplevels()`.
-12. Generate the boxplot to visualise logarithmic diamond prices across cut categories.
+3. Convert cut into an unordered factor and relevel it. Collapse clarity into three categories and divide carat weight into bands using `cut()`.
+4. Calculate median diamond prices for each cut and carat-weight group.
+5. Generate model matrices using polynomial, treatment and sum-to-zero contrasts.
+6. Fit linear regression models using all three contrast schemes and compare their coefficients, R-squared values and fitted values.
+7. Fit a proportional-odds model using the housing dataset and calculate odds ratios and predicted probabilities.
+8. Fit a multinomial model and compare both models using AIC and a likelihood-ratio test.
+9. Demonstrate the numeric-factor conversion problem and remove unused levels using `droplevels()`.
+10. Display the boxplot and examine the results.
 
 ## PROGRAM
 
@@ -245,8 +243,6 @@ print(table(droplevels(sub)$cut))
 ### 1. Factor inspection and transformation
 
 ```text
-EXPERIMENT 9 - Ordered and Unordered Factors in Statistical Models
-
 [1] Factor columns in diamonds:
 cut      ordered = TRUE | levels: Fair < Good < Very Good < Premium < Ideal
 color    ordered = TRUE | levels: D < E < F < G < H < I < J
@@ -262,73 +258,58 @@ Low    Mid   High
 Carat weight banded with cut():
 <0.5   0.5-1   1-1.5   1.5-2   2+
 17674  17206   12825   4081    2154
-
-Median price by cut and carat band:
-           <0.5  0.5-1  1-1.5  1.5-2    2+
-Fair        830  2221.0  4209  7521.5  12454.0
-Good        645  2362.0  4899  9086.0  14998.0
-Very Good   661  2422.0  5600 10522.0  15642.0
-Premium     802  2340.5  5445 10743.0  15184.5
-Ideal       808  2241.0  6323 11379.0  15908.0
 ```
 
-### 2. Model matrix and contrasts
-
-**Polynomial contrasts:**
+### 2. Model matrix and contrast schemes
 
 ```text
-  (Intercept)  cut.L   cut.Q   cut.C   cut^4
-1      1       -0.632   0.535  -0.316   0.120
-2      1       -0.316  -0.267   0.632  -0.478
-3      1        0.000  -0.535   0.000   0.717
-4      1        0.316  -0.267  -0.632  -0.478
-5      1        0.632   0.535   0.316   0.120
-```
+Polynomial contrasts:
+  (Intercept) cut.L  cut.Q  cut.C  cut^4
+1      1     -0.632  0.535 -0.316  0.120
+2      1     -0.316 -0.267  0.632 -0.478
+3      1      0.000 -0.535  0.000  0.717
+4      1      0.316 -0.267 -0.632 -0.478
+5      1      0.632  0.535  0.316  0.120
 
-**Treatment contrasts:**
+Treatment contrasts:
+  (Intercept) cutGood cutVery Good cutPremium cutIdeal
+1      1        0          0           0          0
+2      1        1          0           0          0
+3      1        0          1           0          0
+4      1        0          0           1          0
+5      1        0          0           0          1
 
-```text
-  (Intercept)  cutGood  cutVery Good  cutPremium  cutIdeal
-1      1          0          0            0          0
-2      1          1          0            0          0
-3      1          0          1            0          0
-4      1          0          0            1          0
-5      1          0          0            0          1
-```
-
-**Sum-to-zero contrasts:**
-
-```text
-  (Intercept)  cut1  cut2  cut3  cut4
-1      1          1     0     0     0
-2      1          0     1     0     0
-3      1          0     0     1     0
-4      1          0     0     0     1
-5      1         -1    -1    -1    -1
+Sum-to-zero contrasts:
+  (Intercept) cut1 cut2 cut3 cut4
+1      1        1    0    0    0
+2      1        0    1    0    0
+3      1        0    0    1    0
+4      1        0    0    0    1
+5      1       -1   -1   -1   -1
 ```
 
 ### 3. Linear regression results
 
 ```text
-[3] Coefficients for cut under each scheme:
+Coefficients for cut under each scheme:
 
 Polynomial:
-cut.L    0.1207
-cut.Q   -0.0351
-cut.C    0.0135
-cut^4   -0.0016
+cut.L   0.1207
+cut.Q  -0.0351
+cut.C   0.0135
+cut^4 -0.0016
 
 Treatment:
-cutGood        0.0800
-cutVery Good   0.1172
-cutPremium     0.1393
-cutIdeal       0.1612
+cutGood       0.0800
+cutVery Good  0.1172
+cutPremium    0.1393
+cutIdeal      0.1612
 
 Sum:
-cut1   -0.0996
-cut2   -0.0195
-cut3    0.0176
-cut4    0.0398
+cut1  -0.0996
+cut2  -0.0195
+cut3   0.0176
+cut4   0.0398
 
 R-squared: 0.98262 0.98262 0.98262
 
@@ -341,7 +322,7 @@ at the same carat, colour and clarity.
 ### 4. Housing satisfaction model
 
 ```text
-[4] Housing survey: 1681 tenants in 72 cells
+Housing survey: 1681 tenants in 72 cells
 
 Sat is ordered: TRUE
 Levels: Low Medium High
@@ -356,9 +337,8 @@ TypeTerrace     -1.0910    0.15149   -7.202
 ContHigh         0.3603    0.09554    3.771
 
 Intercepts:
-             Value  Std. Error  t value
-Low|Medium   -0.4961  0.1248    -3.9739
-Medium|High   0.6907  0.1255     5.5049
+Low|Medium      -0.4961
+Medium|High      0.6907
 
 Residual Deviance: 3479.149
 AIC: 3495.149
@@ -375,7 +355,7 @@ AIC: 3495.149
 | TypeTerrace | 0.336 | 0.249 | 0.451 |
 | ContHigh | 1.434 | 1.189 | 1.730 |
 
-**Predicted satisfaction probabilities for tower block tenants with high contact:**
+**Predicted satisfaction probabilities:**
 
 | Influence | Type | Contact | Low | Medium | High |
 |---|---|---|---:|---:|---:|
@@ -384,9 +364,11 @@ AIC: 3495.149
 | High | Tower | High | 0.105 | 0.172 | 0.723 |
 
 ```text
-AIC - proportional odds: 3495.15 | multinomial: 3498.08
+AIC - proportional odds: 3495.15
+| multinomial: 3498.08
 
-Parameters - proportional odds: 8 | multinomial: 14
+Parameters - proportional odds: 8
+| multinomial: 14
 
 Likelihood-ratio test:
 chi-sq = 9.07, df = 6, p = 0.1699
@@ -395,64 +377,61 @@ chi-sq = 9.07, df = 6, p = 0.1699
 ### 5. Common factor pitfalls
 
 ```text
-[5] Pitfall 1 - numbers stored as a factor (mtcars$cyl):
+Pitfall 1 - numbers stored as a factor (mtcars$cyl):
 
-levels: 4 6 8
+Levels: 4 6 8
 
 as.numeric(cyl_f)[1:6]:
-2 2 1 2 3 2 <- level codes!
+2 2 1 2 3 2  <- level codes!
 
 as.numeric(as.character(cyl_f))[1:6]:
 6 6 4 6 8 6
 
 mean wrong: 2.09375
 mean right: 6.1875
-```
 
-**Unused levels after subsetting to Ideal and Premium:**
+Pitfall 2 - unused levels after subsetting:
 
-```text
-     Fair      Good Very Good   Premium    Ideal
-        0         0         0     13791    21551
+Fair       0
+Good       0
+Very Good  0
+Premium    13791
+Ideal      21551
 
 After droplevels():
 
-Premium   Ideal
-  13791   21551
+Premium    13791
+Ideal      21551
 ```
 
 ## GRAPHICAL OUTPUT
 
-**Figure 9.1 – Logarithmic Diamond Price by Cut**
+**Figure 9.1 – log(price) by cut (raw, not adjusted for carat)**
 
 ![Experiment 9 – Factor Boxplot](../plots/exp9_factor_boxplot.png)
 
-The boxplot displays the distribution of logarithmic diamond prices across five cut categories: Fair, Good, Very Good, Premium and Ideal. It shows the median, quartiles, spread and outliers for each category. The plot uses raw prices and is not adjusted for carat weight.
+The boxplot compares the distribution of logarithmic diamond prices across five cut categories: Fair, Good, Very Good, Premium and Ideal. It displays the median, quartiles, spread and outliers for each category.
 
 ## CONCEPT EXPLANATION
 
-**1. Ordered and unordered factors:** Ordered factors contain levels with a meaningful ranking, while unordered factors represent categories without an inherent order.
+**1. Ordered and unordered factors:** Ordered factors contain levels with a meaningful ranking, whereas unordered factors represent categories without an inherent order.
 
-**2. Factor releveling:** Releveling changes the reference category used for comparisons in statistical models.
+**2. Factor releveling and collapsing:** Releveling changes the reference category used for comparisons. Collapsing combines multiple factor levels into broader categories.
 
-**3. Factor collapsing:** Multiple factor levels can be grouped into broader categories to simplify analysis.
+**3. Model matrix and contrasts:** The `model.matrix()` function converts categorical variables into numerical columns for statistical models. Polynomial, treatment and sum-to-zero contrasts represent the factor levels differently.
 
-**4. Model matrix and contrasts:** The `model.matrix()` function converts categorical variables into numerical columns for statistical models. Polynomial, treatment and sum-to-zero contrasts represent factor levels differently.
+**4. Linear regression:** Different contrast schemes produce different coefficient representations, but the fitted values and R-squared remain the same when they represent the same model.
 
-**5. Linear regression:** Different contrast schemes produce different coefficient representations, but the fitted values and R-squared remain the same when they represent the same model.
+**5. Proportional-odds model:** `MASS::polr()` models ordered satisfaction categories using explanatory variables and produces odds ratios and predicted probabilities.
 
-**6. Proportional-odds model:** `MASS::polr()` models ordered satisfaction categories using explanatory variables and produces odds ratios and predicted probabilities.
+**6. Multinomial model:** `nnet::multinom()` models categorical outcomes without assuming an ordering. AIC is used to compare the fitted models.
 
-**7. Multinomial model:** `nnet::multinom()` models categorical outcomes without assuming an ordering. AIC is used to compare the fitted models.
-
-**8. Numeric-factor conversion:** Applying `as.numeric()` directly to a factor returns its internal level codes instead of the original numeric values. Converting through `as.character()` preserves the actual values.
-
-**9. Removing unused levels:** The `droplevels()` function removes factor categories that are no longer present after subsetting.
+**7. Factor pitfalls:** `as.numeric()` applied directly to a factor returns internal level codes rather than the original numeric values. `droplevels()` removes unused categories after subsetting.
 
 ## RESULT
 
 Factor levels were reordered, collapsed and created by banding carat with `cut()`. The model matrix was shown under polynomial, treatment and sum-to-zero contrasts, and all three schemes gave the same fitted values (R-squared 0.983). With treatment coding, an Ideal cut cost 17.5% more than a Fair cut of the same carat, colour and clarity.
 
-The proportional-odds model for housing satisfaction gave odds ratios of 3.63 for high influence and 0.34 for terrace housing. The likelihood-ratio test (p = 0.17) showed it fits as well as the multinomial model with six fewer parameters. The `as.numeric()` and unused-level pitfalls were demonstrated and fixed.
+The proportional-odds model for housing satisfaction gave odds ratios of 3.63 for high influence and 0.34 for terrace housing. The likelihood-ratio test (p = 0.17) showed that it fits as well as the multinomial model with six fewer parameters. The `as.numeric()` and unused-level pitfalls were demonstrated and fixed.
 
 Thus, ordered and unordered factors were successfully managed and applied in statistical models using R.

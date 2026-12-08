@@ -1,5 +1,5 @@
 # EXPERIMENT 3 – Exploratory Data Analysis (EDA)
-
+**Date:** 07/12/2026
 ## AIM:
 
 To summarise and explore a dataset using descriptive statistics, outlier detection and correlation in R.

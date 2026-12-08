@@ -1,5 +1,5 @@
 # EXPERIMENT 11 – Reading Data into R, Nested Lists and an S3 Class for Data Quality
-
+**Date:** 08/12/2026
 ## AIM
 
 To read data from files with different layouts into R, flatten nested lists into data frames, and create an S3 class for reporting and analysing data quality.

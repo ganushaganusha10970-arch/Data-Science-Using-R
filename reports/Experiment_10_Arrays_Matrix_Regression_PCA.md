@@ -1,5 +1,5 @@
 # EXPERIMENT 10 – Arrays and Matrix Algebra for Regression and Principal Component Analysis
-
+**Date:** 08/12/2026
 ## AIM
 
 To use arrays and matrices to summarise multi-way data, and to build regression and principal component analysis from first principles.

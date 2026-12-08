@@ -1,5 +1,5 @@
 # EXPERIMENT 12 – Maximum Likelihood, Distribution Fitting and Statistical Tests
-
+**Date:** 08/12/2026
 ## AIM
 
 To fit probability distributions using maximum likelihood estimation, evaluate the goodness of fit, calculate bootstrap confidence intervals and perform statistical hypothesis tests using R.
